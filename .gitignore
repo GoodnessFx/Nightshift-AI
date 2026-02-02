@@ -1,0 +1,24 @@
+# Node
+node_modules/
+*.log
+dist/
+build/
+.cache/
+.DS_Store
+
+# Env
+.env
+.env.local
+.env.production
+.env.development
+
+# Next.js
+.next/
+out/
+
+# Coverage
+coverage/
+
+# Docker
+.docker/
+
