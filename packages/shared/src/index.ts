@@ -64,3 +64,48 @@ export interface ApiResponse<T> {
   error?: string;
 }
 
+// Referral & Loyalty
+export interface ReferralCreateRequest {
+  tenantId: TenantId;
+  referrerClientId: ClientId;
+  refereeEmailOrPhone: string;
+}
+export interface ReferralCreateResult {
+  referralCode: string;
+  rewardAmountCents: number;
+}
+export interface LoyaltyPoints {
+  clientId: ClientId;
+  points: number;
+  tier: "bronze" | "silver" | "gold";
+}
+export interface LoyaltyRedeemRequest {
+  clientId: ClientId;
+  pointsToRedeem: number;
+}
+export interface LoyaltyRedeemResult {
+  success: boolean;
+  remainingPoints: number;
+}
+
+// Social
+export interface SocialUtmLinkRequest {
+  tenantId: TenantId;
+  campaign: string;
+  medium: "instagram" | "facebook" | "tiktok";
+}
+export interface SocialUtmLink {
+  url: string;
+}
+
+// Finance
+export interface InvoiceCreateRequest {
+  tenantId: TenantId;
+  clientId: ClientId;
+  amountCents: number;
+  description: string;
+}
+export interface InvoiceCreateResult {
+  invoiceId: string;
+  status: "created" | "sent";
+}

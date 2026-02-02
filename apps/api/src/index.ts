@@ -16,6 +16,14 @@ import type {
   AvailabilityQuery,
   AvailabilitySlot,
   AppointmentRequest,
+  ReferralCreateRequest,
+  ReferralCreateResult,
+  LoyaltyPoints,
+  LoyaltyRedeemRequest,
+  LoyaltyRedeemResult,
+  SocialUtmLinkRequest,
+  SocialUtmLink,
+  InvoiceCreateResult,
 } from "@nightshift/shared";
 
 const PORT = parseInt(process.env.API_PORT || "4000", 10);
@@ -134,6 +142,63 @@ app.post("/appointments", (req, res) => {
   // Emit booking event
   io.emit("booking:created", { ...appt, id: crypto.randomUUID() });
   res.json({ ok: true, data: { status: "reserved" } } satisfies ApiResponse<{ status: string }>);
+});
+
+// Referral & Loyalty
+app.post("/referral/create", (req, res) => {
+  const schema = z.object({
+    tenantId: z.string(),
+    referrerClientId: z.string(),
+    refereeEmailOrPhone: z.string(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ ok: false, error: "Invalid referral" } satisfies ApiResponse<null>);
+  const payload: ReferralCreateRequest = parsed.data;
+  const result: ReferralCreateResult = {
+    referralCode: `REF-${payload.referrerClientId.slice(0, 6)}-${Date.now()}`,
+    rewardAmountCents: 10000,
+  };
+  res.json({ ok: true, data: result } satisfies ApiResponse<ReferralCreateResult>);
+});
+
+app.get("/loyalty/points", (req, res) => {
+  const clientId = (req.query.clientId as string) || "unknown";
+  const data: LoyaltyPoints = { clientId, points: 250, tier: "silver" };
+  res.json({ ok: true, data } satisfies ApiResponse<LoyaltyPoints>);
+});
+
+app.post("/loyalty/redeem", (req, res) => {
+  const schema = z.object({ clientId: z.string(), pointsToRedeem: z.number().min(1) });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ ok: false, error: "Invalid redeem request" } satisfies ApiResponse<null>);
+  const payload: LoyaltyRedeemRequest = parsed.data;
+  const result: LoyaltyRedeemResult = { success: true, remainingPoints: Math.max(0, 250 - payload.pointsToRedeem) };
+  res.json({ ok: true, data: result } satisfies ApiResponse<LoyaltyRedeemResult>);
+});
+
+// Social
+app.post("/social/utm-link", (req, res) => {
+  const schema = z.object({ tenantId: z.string(), campaign: z.string(), medium: z.enum(["instagram", "facebook", "tiktok"]) });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ ok: false, error: "Invalid UTM request" } satisfies ApiResponse<null>);
+  const payload: SocialUtmLinkRequest = parsed.data;
+  const url = `https://book.nightshift.ai/${payload.tenantId}?utm_campaign=${encodeURIComponent(payload.campaign)}&utm_medium=${payload.medium}`;
+  const data: SocialUtmLink = { url };
+  res.json({ ok: true, data } satisfies ApiResponse<SocialUtmLink>);
+});
+
+// Finance
+app.post("/finance/invoice", (req, res) => {
+  const schema = z.object({
+    tenantId: z.string(),
+    clientId: z.string(),
+    amountCents: z.number().min(0),
+    description: z.string(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ ok: false, error: "Invalid invoice" } satisfies ApiResponse<null>);
+  const data: InvoiceCreateResult = { invoiceId: `INV-${Date.now()}`, status: "created" };
+  res.json({ ok: true, data } satisfies ApiResponse<InvoiceCreateResult>);
 });
 
 const server = http.createServer(app);

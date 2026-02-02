@@ -61,7 +61,8 @@ NightShift AI is a production-ready, HIPAA-conscious, autonomous sales agent for
    - `npm run typecheck`
    - `npm run lint`
 5. Run (Dev)
-   - `npm run dev`
+   - `npm run dev` (runs API + Web)
+   - If Next.js complains about `next.config.ts`, use `npm run dev:api` to run API only and rename `apps/web/next.config.ts` to `next.config.js`.
    - API: http://localhost:4000 (health: `/health`)
    - Web: http://localhost:3000
 
@@ -85,4 +86,3 @@ NightShift AI is a production-ready, HIPAA-conscious, autonomous sales agent for
 ## License
 
 Private/Commercial. All rights reserved.
-
